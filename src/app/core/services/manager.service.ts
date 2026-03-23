@@ -22,15 +22,15 @@ return this.http.get<Leave[]>(
 
 }
 
-approveLeave(leaveId:number): Observable<any> {
-
-return this.http.put(
-  `${this.apiUrl}/managers/approve/${leaveId}`,
-  {}
-)
-
-
+approveLeave(leaveId: number) {
+  return this.http.put(
+    `${this.apiUrl}/managers/approve/${leaveId}`,
+    {},
+    { responseType: 'text' } // ✅ FIX
+  );
 }
+
+
 
 rejectLeave(leaveId:number): Observable<any> {
 
@@ -38,7 +38,6 @@ return this.http.put(
   `${this.apiUrl}/managers/reject/${leaveId}`,
   {}
 )
-
 
 }
 

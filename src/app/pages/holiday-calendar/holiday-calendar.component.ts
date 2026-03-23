@@ -1,132 +1,124 @@
-// import { Component, OnInit } from '@angular/core';
-// import { CommonModule } from '@angular/common';
-// import { HolidayService } from '../../core/services/holiday.service';
-// import { Holiday } from '../../core/models/holiday.model';
-// import { LoggerService } from '../../core/services/logger.service';
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { HolidayService } from '../../core/services/holiday.service';
+import { Holiday } from '../../core/models/holiday.model';
 
-// @Component({
-//   selector: 'app-holiday-calendar',
-//   templateUrl: './holiday-calendar.component.html',
-//   styleUrls: ['./holiday-calendar.component.css'],
-//   standalone: true,
-//   imports: [CommonModule]
-// })
-// export class HolidayCalendarComponent implements OnInit {
-//   holidays: Holiday[] = [];
-//   loading = true;
-//   error = '';
-//   currentMonth = new Date();
-//   selectedMonth = new Date();
-//   monthDays: (number | null)[] = [];
+@Component({
+  selector: 'app-holiday-calendar',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './holiday-calendar.component.html',
+  styleUrls: ['./holiday-calendar.component.css']
+})
+export class HolidayCalendarComponent implements OnInit {
 
-//   constructor(
-//     private holidayService: HolidayService,
-//     private logger: LoggerService
-//   ) {}
+  holidays: Holiday[] = [];
 
-//   ngOnInit(): void {
-//     this.loadHolidaysForMonth();
-//   }
+  currentMonth = new Date().getMonth();
+  currentYear = new Date().getFullYear();
 
-//   loadHolidaysForMonth(): void {
-//     const year = this.selectedMonth.getFullYear();
-//     const month = this.selectedMonth.getMonth() + 1;
+  daysInMonth: Date[] = [];
 
-//     this.logger.info(`Loading holidays for ${month}/${year}`);
-//     this.holidayService.getHolidaysByMonth(month, year).subscribe({
-//       next: (holidays) => {
-//         this.holidays = holidays;
-//         this.generateCalendar();
-//         this.loading = false;
-//       },
-//       error: (error) => {
-//         this.error = 'Failed to load holidays';
-//         this.loading = false;
-//         this.logger.error(this.error);
-//       }
-//     });
-//   }
+  months = [
+    'January','February','March','April','May','June',
+    'July','August','September','October','November','December'
+  ];
 
-//   generateCalendar(): void {
-//     const year = this.selectedMonth.getFullYear();
-//     const month = this.selectedMonth.getMonth();
+  constructor(private holidayService: HolidayService) {}
 
-//     const firstDay = new Date(year, month, 1);
-//     const lastDay = new Date(year, month + 1, 0);
-//     const prevLastDay = new Date(year, month, 0).getDate();
+  ngOnInit(): void {
 
-//     const firstDayOfWeek = firstDay.getDay();
-//     const daysInMonth = lastDay.getDate();
+    this.holidayService.loadHolidays().subscribe(data => {
 
-//     this.monthDays = [];
+      this.holidays = data;
 
-//     // Previous month days
-//     for (let i = firstDayOfWeek - 1; i >= 0; i--) {
-//       this.monthDays.push(null);
-//     }
+      this.holidayService.setHolidays(data);
 
-//     // Current month days
-//     for (let i = 1; i <= daysInMonth; i++) {
-//       this.monthDays.push(i);
-//     }
+      this.generateCalendar();
 
-//     // Next month days
-//     const remainingDays = 42 - this.monthDays.length;
-//     for (let i = 1; i <= remainingDays; i++) {
-//       this.monthDays.push(null);
-//     }
-//   }
+    });
 
-//   previousMonth(): void {
-//     this.selectedMonth = new Date(
-//       this.selectedMonth.getFullYear(),
-//       this.selectedMonth.getMonth() - 1
-//     );
-//     this.loadHolidaysForMonth();
-//   }
+  }
 
-//   nextMonth(): void {
-//     this.selectedMonth = new Date(
-//       this.selectedMonth.getFullYear(),
-//       this.selectedMonth.getMonth() + 1
-//     );
-//     this.loadHolidaysForMonth();
-//   }
 
-//   getMonthYear(): string {
-//     return this.selectedMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-//   }
 
-//   isToday(day: number | null): boolean {
-//     if (!day) return false;
-//     const today = new Date();
-//     return (
-//       day === today.getDate() &&
-//       this.selectedMonth.getMonth() === today.getMonth() &&
-//       this.selectedMonth.getFullYear() === today.getFullYear()
-//     );
-//   }
+generateCalendar() {
 
-//   isHoliday(day: number | null): Holiday | undefined {
-//     if (!day) return undefined;
-//     const date = new Date(this.selectedMonth.getFullYear(), this.selectedMonth.getMonth(), day);
-//     return this.holidays.find(h => {
-//       const hDate = new Date(h.date);
-//       return hDate.getDate() === day &&
-//         hDate.getMonth() === date.getMonth() &&
-//         hDate.getFullYear() === date.getFullYear();
-//     });
-//   }
+  this.daysInMonth = [];
 
-//   isWeekend(day: number | null): boolean {
-//     if (!day) return false;
-//     const date = new Date(this.selectedMonth.getFullYear(), this.selectedMonth.getMonth(), day);
-//     const dayOfWeek = date.getDay();
-//     return dayOfWeek === 0 || dayOfWeek === 6;
-//   }
+  const firstDayOfMonth = new Date(this.currentYear, this.currentMonth, 1);
+  const lastDayOfMonth = new Date(this.currentYear, this.currentMonth + 1, 0);
 
-//   getDayName(index: number): string {
-//     const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-//     return days[index];
-//   }
-// }
+  const startDay = firstDayOfMonth.getDay(); // weekday index
+
+  // add empty slots before the first day
+  for (let i = 0; i < startDay; i++) {
+    this.daysInMonth.push(null as any);
+  }
+
+  // add actual days
+  for (let i = 1; i <= lastDayOfMonth.getDate(); i++) {
+    this.daysInMonth.push(
+      new Date(this.currentYear, this.currentMonth, i)
+    );
+  }
+
+}
+
+  nextMonth() {
+
+    if (this.currentMonth === 11) {
+      this.currentMonth = 0;
+      this.currentYear++;
+    } else {
+      this.currentMonth++;
+    }
+
+    this.generateCalendar();
+
+  }
+
+  prevMonth() {
+
+    if (this.currentMonth === 0) {
+      this.currentMonth = 11;
+      this.currentYear--;
+    } else {
+      this.currentMonth--;
+    }
+
+    this.generateCalendar();
+
+  }
+
+  isWeekend(date: Date) {
+
+    return this.holidayService.isWeekend(date);
+
+  }
+
+  isHoliday(date: Date) {
+
+    return this.holidayService.isHoliday(date);
+
+  }
+
+
+
+getHolidayDescription(date: Date): string {
+
+  const formatted =
+    date.getFullYear() + '-' +
+    String(date.getMonth() + 1).padStart(2,'0') + '-' +
+    String(date.getDate()).padStart(2,'0');
+
+  const holiday = this.holidays.find(
+    h => h.holidayDate === formatted
+  );
+
+  return holiday ? holiday.description : '';
+
+}
+
+
+}

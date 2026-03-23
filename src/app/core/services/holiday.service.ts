@@ -41,16 +41,20 @@ return day === 0 || day === 6
 
 }
 
+
 isHoliday(date: Date): boolean {
 
+  const formatted =
+    date.getFullYear() + '-' +
+    String(date.getMonth() + 1).padStart(2,'0') + '-' +
+    String(date.getDate()).padStart(2,'0');
 
-const formatted = date.toISOString().split('T')[0]
-
-return this.holidays.some(
-  h => h.holidayDate === formatted
-)
-
+  return this.holidays.some(
+    h => h.holidayDate === formatted
+  );
 
 }
+
+
 
 }

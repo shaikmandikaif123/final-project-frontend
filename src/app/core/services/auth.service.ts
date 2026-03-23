@@ -6,114 +6,104 @@ import { AuthResponse } from '../models/auth-response.model'
 import { User } from '../models/user.model'
 
 @Injectable({
-providedIn: 'root'
+  providedIn: 'root'
 })
 export class AuthService {
 
-private apiUrl = environment.apiUrl
+  private apiUrl = environment.apiUrl
 
-private currentUserSubject = new BehaviorSubject<User | null>(this.getCurrentUser())
+  private currentUserSubject = new BehaviorSubject<User | null>(this.getCurrentUser())
 
-currentUser$ = this.currentUserSubject.asObservable()
+  currentUser$ = this.currentUserSubject.asObservable()
 
-constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) {}
 
-signup(data:any): Observable<AuthResponse> {
+  signup(data:any): Observable<AuthResponse> {
 
+    return this.http.post<AuthResponse>(
+      `${this.apiUrl}/auth/signup`,
+      data
+    )
 
-return this.http.post<AuthResponse>(
-  `${this.apiUrl}/auth/signup`,
-  data
-)
+  }
 
+  login(data:any): Observable<AuthResponse> {
 
-}
+    return this.http.post<AuthResponse>(
+      `${this.apiUrl}/auth/login`,
+      data
+    )
 
-login(data:any): Observable<AuthResponse> {
+  }
 
+  saveAuthData(response: AuthResponse): void {
 
-return this.http.post<AuthResponse>(
-  `${this.apiUrl}/auth/login`,
-  data
-)
+    localStorage.setItem("authToken", response.token)
 
+    localStorage.setItem("currentUser", JSON.stringify(response.user))
 
-}
+    this.currentUserSubject.next(response.user)
 
-saveAuthData(response: AuthResponse): void {
+  }
 
+  getCurrentUser(): User | null {
 
-localStorage.setItem("authToken", response.token)
+    const user = localStorage.getItem("currentUser")
 
-localStorage.setItem("currentUser", JSON.stringify(response.user))
+    if (!user) return null
 
-this.currentUserSubject.next(response.user)
+    return JSON.parse(user)
 
+  }
 
-}
+  getToken(): string | null {
 
-getCurrentUser(): User | null {
+    return localStorage.getItem("authToken")
 
+  }
 
-const user = localStorage.getItem("currentUser")
+  isAuthenticated(): boolean {
 
-if (!user) return null
+    const token = localStorage.getItem("authToken")
+    const user = localStorage.getItem("currentUser")
 
-return JSON.parse(user)
+    if (!token || !user) return false
 
+    if (token === "null" || token === "undefined") return false
 
-}
+    return true
 
-getToken(): string | null {
+  }
 
+  isManager(): boolean {
 
-return localStorage.getItem("authToken")
+    const user = this.getCurrentUser()
 
+    if (!user) return false
 
-}
+    return user.role === "MANAGER"
 
-isAuthenticated(): boolean {
+  }
 
+  isEmployee(): boolean {
 
-return !!this.getToken()
+    const user = this.getCurrentUser()
 
+    if (!user) return false
 
-}
+    return user.role === "EMPLOYEE"
 
-isManager(): boolean {
+  }
 
+  logout(): void {
 
-const user = this.getCurrentUser()
+    localStorage.removeItem("authToken")
 
-if (!user) return false
+    localStorage.removeItem("currentUser")
 
-return user.role === "MANAGER"
+    this.currentUserSubject.next(null)
 
-
-}
-
-isEmployee(): boolean {
-
-
-const user = this.getCurrentUser()
-
-if (!user) return false
-
-return user.role === "EMPLOYEE"
-
-
-}
-
-logout(): void {
-
-
-localStorage.removeItem("authToken")
-
-localStorage.removeItem("currentUser")
-
-this.currentUserSubject.next(null)
-
-
-}
+  }
+  
 
 }

@@ -1,13 +1,24 @@
 import { bootstrapApplication } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { importProvidersFrom } from '@angular/core';
 import { AppComponent } from './app/app.component';
-import { appConfig } from './app/app.config';
-import { environment } from './environments/environment';
+import { routes } from './app/app.routes';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { BrowserModule } from '@angular/platform-browser';
 
-if (!environment.production) {
-  (window as any).ng = {
-    platformRef: undefined
-  };
-}
+bootstrapApplication(AppComponent, {
+  providers: [
 
-bootstrapApplication(AppComponent, appConfig)
-  .catch(err => console.error(err));
+    provideRouter(routes),
+
+    provideHttpClient(withInterceptorsFromDi()),
+
+    importProvidersFrom(
+      BrowserModule,
+      FormsModule,
+      ReactiveFormsModule
+    )
+
+  ]
+}).catch(err => console.error(err));
