@@ -22,7 +22,7 @@
       "ES2022",
       "dom"
     ],
-    "types": ["node"],
+    "types": ["node","jest"],
     "paths": {
       "@core/*": ["src/app/core/*"],
       "@shared/*": ["src/app/shared/*"],
